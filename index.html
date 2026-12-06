@@ -143,7 +143,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
   <div class="brand">
     <svg width="40" height="30" viewBox="0 0 40 30" aria-hidden="true"><rect x="1" y="1" width="38" height="28" rx="6" fill="#231d52"/><g><rect x="4" y="4" width="6" height="22" rx="2" fill="#ff4d4d"/><rect x="11" y="4" width="6" height="22" rx="2" fill="#ffcf1f"/><rect x="18" y="4" width="6" height="22" rx="2" fill="#33c75a"/><rect x="25" y="4" width="6" height="22" rx="2" fill="#1fb3ef"/><rect x="32" y="4" width="4" height="22" rx="2" fill="#a94dff"/></g><g fill="#120f2e"><rect x="8.5" y="4" width="4" height="12" rx="1"/><rect x="15.5" y="4" width="4" height="12" rx="1"/><rect x="29.5" y="4" width="4" height="12" rx="1"/></g></svg>
     <h1>Piano Arcoíris</h1>
-    <small class="ver">v3</small>
+    <small class="ver">v4</small>
   </div>
   <div class="players" id="players"></div>
   <button class="mic" id="mic" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="13" rx="4" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span id="micTxt">Escuchar mi teclado</span><span class="lv2" id="micLv" hidden><i id="micLvl"></i></span><span class="hn" id="micNote" hidden>–</span></button>
@@ -177,7 +177,7 @@ const LO=60,HI=84,KEYS=[];let wi=0;
 for(let m=LO;m<=HI;m++){const n=PC[m%12],b=n.length>1;KEYS.push({m,n,b,wi:b?wi:wi++});}
 const WN=wi;
 const low=k=>k.b?PC[(k.m-1)%12]:k.n;
-const LEVELS={1:['Primeros pasos','Mano derecha, cinco dedos: Do 1, Re 2, Mi 3, Fa 4, Sol 5'],2:['Un poco más','Aparecen La, Si y notas más agudas'],3:['Retos','Saltos, ritmos largos y una tecla negra']};
+const LEVELS={1:['Primeros pasos','Mano derecha, cinco dedos: Do 1, Re 2, Mi 3, Fa 4, Sol 5'],2:['Un poco más','Aparecen La, Si y notas más agudas'],3:['Retos','Saltos, ritmos largos y una tecla negra'],4:['Clásicos famosos','Melodías que suenan en dibujos, anuncios y películas']};
 const SONGS=[
  {id:'himno',name:'Himno de la alegría',sub:'Beethoven',level:1,str:'E E F G G F E D C C D E E:1.5 D:.5 D:2 E E F G G F E D C C D E D:1.5 C:.5 C:2'},
  {id:'mary',name:'Mary tenía un corderito',sub:'Popular inglesa',level:1,str:'E D C D E E E:2 D D D:2 E G G:2 E D C D E E E E D D E D C:4'},
@@ -185,7 +185,12 @@ const SONGS=[
  {id:'estrellita',name:'Estrellita',sub:'Popular',level:2,str:'C C G G A A G:2 F F E E D D C:2 G G F F E E D:2 G G F F E E D:2 C C G G A A G:2 F F E E D D C:2'},
  {id:'martinillo',name:'Martinillo',sub:'Canon popular francés',level:2,str:'G A B G G A B G B C5 D5:2 B C5 D5:2 D5:.5 E5:.5 D5:.5 C5:.5 B G D5:.5 E5:.5 D5:.5 C5:.5 B G G D G:2 G D G:2'},
  {id:'cumple',name:'Cumpleaños feliz',sub:'Para las fiestas',level:3,str:'C:.75 C:.25 D C F E:2 C:.75 C:.25 D C G F:2 C:.75 C:.25 C5 A F E D:2 Bb:.75 Bb:.25 A F G F:2'},
- {id:'noche',name:'Noche de paz',sub:'Gruber, 1818',level:3,str:'G:1.5 A:.5 G E:3 G:1.5 A:.5 G E:3 D5:2 D5 B:3 C5:2 C5 G:3 A:2 A C5:1.5 B:.5 A G:1.5 A:.5 G E:3 A:2 A C5:1.5 B:.5 A G:1.5 A:.5 G E:3 D5:2 D5 F5:1.5 D5:.5 B C5:3 E5:3 C5 G E G:1.5 F:.5 D C:6'}
+ {id:'noche',name:'Noche de paz',sub:'Gruber, 1818',level:3,str:'G:1.5 A:.5 G E:3 G:1.5 A:.5 G E:3 D5:2 D5 B:3 C5:2 C5 G:3 A:2 A C5:1.5 B:.5 A G:1.5 A:.5 G E:3 A:2 A C5:1.5 B:.5 A G:1.5 A:.5 G E:3 D5:2 D5 F5:1.5 D5:.5 B C5:3 E5:3 C5 G E G:1.5 F:.5 D C:6'},
+ {id:'granja',name:'En la granja de mi tío',sub:'Popular',level:2,str:'F F F C D D C:2 A A G G F:3 C F F F C D D C:2 A A G G F:3'},
+ {id:'cuna',name:'Canción de cuna',sub:'Brahms',level:2,str:'E:.5 E:.5 G:2 E:.5 E:.5 G:2 E:.5 G:.5 C5 B:1.5 A:.5 A G:2 D:.5 E:.5 F:2 D:.5 E:.5 F:2 D:.5 F:.5 B A G B C5:3'},
+ {id:'cancan',name:'Can-can',sub:'Offenbach, 1858',level:4,str:'C:2 D:.5 F:.5 E:.5 D:.5 G G G:.5 A:.5 E:.5 F:.5 D D D:.5 F:.5 E:.5 D:.5 C:.5 C5:.5 B:.5 A:.5 G:.5 F:.5 E:.5 D:.5 C:2 D:.5 F:.5 E:.5 D:.5 G G G:.5 A:.5 E:.5 F:.5 D D D:.5 F:.5 E:.5 D:.5 C:.5 G:.5 D:.5 E:.5 C:2'},
+ {id:'elisa',name:'Para Elisa',sub:'Beethoven',level:4,str:'E5:.5 D#5:.5 E5:.5 D#5:.5 E5:.5 B:.5 D5:.5 C5:.5 A:1.5 C:.5 E:.5 A:.5 B:1.5 E:.5 G#:.5 B:.5 C5:1.5 E:.5 E5:.5 D#5:.5 E5:.5 D#5:.5 E5:.5 B:.5 D5:.5 C5:.5 A:1.5 C:.5 E:.5 A:.5 B:1.5 E:.5 C5:.5 B:.5 A:2'},
+ {id:'serenata',name:'Pequeña serenata nocturna',sub:'Mozart',level:4,str:'G D:.5 G D:.5 G:.5 D:.5 G:.5 B:.5 D5:2 C5 A:.5 C5 A:.5 C5:.5 A:.5 F#:.5 A:.5 D:2 G D:.5 G D:.5 G:.5 D:.5 G:.5 B:.5 D5:2 C5 A:.5 C5 A:.5 C5:.5 A:.5 F#:.5 A:.5 G:2'}
 ];
 function parse(str){let s=0;const notes=[];for(const tok of str.trim().split(/\s+/)){const[p,d]=tok.split(':');const dur=d?+d:1;const mm=p.match(/^([A-G])(b|#)?(\d)?$/);if(mm){const pc=PC.indexOf(mm[1])+(mm[2]==='#'?1:mm[2]==='b'?-1:0);notes.push({m:12*((mm[3]?+mm[3]:4)+1)+pc,s,d:dur});}s+=dur;}return{notes,total:s};}
 SONGS.forEach(sg=>Object.assign(sg,parse(sg.str)));
@@ -293,7 +298,7 @@ function renderTabs(){$('#tabs').querySelectorAll('button').forEach(b=>b.setAttr
 const legend=`<div class="tip"><b>En tu teclado de verdad</b><p>Pon una pegatina de cada color. El Do es la tecla blanca justo a la izquierda de cada pareja de teclas negras.</p><div class="legend">${'CDEFGAB'.split('').map(n=>`<span><i style="background:${COL[n]}"></i>${ES[n]}</span>`).join('')}</div></div>`;
 function renderSide(){const me=store.stars[S.player]||{};
  if(S.mode==='quiz'){$('#side').innerHTML=`<h3>Cómo se juega</h3><p class="how">Aparece una nota grande. Búscala y tócala en tu teclado (con el micrófono encendido) o en la pantalla. Primero con colores; cuando te salga fácil, prueba “Sin colores”.</p><h3>Récords</h3>${Object.entries(PLAYERS).map(([id,p])=>`<div class="rec"><span>${p.name}</span><span>${store.quiz[id]||0}/10 ${stars(qStars(store.quiz[id]||0),16)}</span></div>`).join('')}${legend}`;return;}
- let h='';[1,2,3].forEach(l=>{h+=`<h3>${LEVELS[l][0]}</h3><p class="lv">${LEVELS[l][1]}</p>`;SONGS.filter(s=>s.level===l).forEach(s=>{h+=`<button class="song ${s.id===S.songId?'on':''}" data-id="${s.id}"><span class="sw">${s.notes.slice(0,8).map(n=>`<i style="background:${COL[low(KEYS[n.m-LO])]}"></i>`).join('')}</span><span class="sn">${s.name}</span><span class="st">${stars(me[s.id]||0,17)}</span><span class="ss">${s.sub}</span></button>`;});});
+ let h='';[1,2,3,4].forEach(l=>{h+=`<h3>${LEVELS[l][0]}</h3><p class="lv">${LEVELS[l][1]}</p>`;SONGS.filter(s=>s.level===l).forEach(s=>{h+=`<button class="song ${s.id===S.songId?'on':''}" data-id="${s.id}"><span class="sw">${s.notes.slice(0,8).map(n=>`<i style="background:${COL[low(KEYS[n.m-LO])]}"></i>`).join('')}</span><span class="sn">${s.name}</span><span class="st">${stars(me[s.id]||0,17)}</span><span class="ss">${s.sub}</span></button>`;});});
  $('#side').innerHTML=h+legend;}
 function renderBar(){if(S.mode==='quiz'){$('#bar').innerHTML=`<div class="now"><b>Juego de notas</b><span>Récord de ${PLAYERS[S.player].name}: ${store.quiz[S.player]||0} de 10</span></div><div class="ctrls"><div class="seg">${[['easy','Do a Sol'],['all','Todas'],['nocolor','Sin colores']].map(([v,n])=>`<button data-ql="${v}" aria-pressed="${S.quizLevel===v}">${n}</button>`).join('')}</div></div>`;return;}
  const sg=song();$('#bar').innerHTML=`<div class="now"><b>${sg.name}</b><span>${LEVELS[sg.level][0]} · ${sg.notes.length} notas</span></div><div class="ctrls"><div class="seg" aria-label="Velocidad">${SPEEDS.map((s,i)=>`<button data-speed="${i}" aria-pressed="${S.speed===i}">${s.n}</button>`).join('')}</div><button class="tog" data-t="step" aria-pressed="${S.step}">Paso a paso</button><button class="tog" data-t="listen" aria-pressed="${S.listen}">Melodía en la tablet</button><button class="tog" data-t="click" aria-pressed="${S.click}">Clic de ritmo</button><button class="tog" data-t="labels" aria-pressed="${S.labels}">Nombres</button><button class="ghostb" id="demo">Escuchar</button><button class="go" id="go"></button><button class="ghost" id="reset" aria-label="Empezar de nuevo">↺</button></div>`;updateGo();}
