@@ -24,6 +24,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding:12px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px}
+.ver{font:700 12px Nunito,sans-serif;color:var(--mute);background:var(--panel);border-radius:999px;padding:2px 8px}
 .brand h1{font:700 clamp(22px,2.6vw,30px)/1.05 Fredoka,sans-serif;margin:0;letter-spacing:-.02em}
 .players{display:flex;gap:8px}
 .pl{display:flex;align-items:center;gap:8px;height:46px;padding:0 14px 0 5px;border-radius:999px;border:2px solid var(--line);background:none}
@@ -142,6 +143,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
   <div class="brand">
     <svg width="40" height="30" viewBox="0 0 40 30" aria-hidden="true"><rect x="1" y="1" width="38" height="28" rx="6" fill="#231d52"/><g><rect x="4" y="4" width="6" height="22" rx="2" fill="#ff4d4d"/><rect x="11" y="4" width="6" height="22" rx="2" fill="#ffcf1f"/><rect x="18" y="4" width="6" height="22" rx="2" fill="#33c75a"/><rect x="25" y="4" width="6" height="22" rx="2" fill="#1fb3ef"/><rect x="32" y="4" width="4" height="22" rx="2" fill="#a94dff"/></g><g fill="#120f2e"><rect x="8.5" y="4" width="4" height="12" rx="1"/><rect x="15.5" y="4" width="4" height="12" rx="1"/><rect x="29.5" y="4" width="4" height="12" rx="1"/></g></svg>
     <h1>Piano Arcoíris</h1>
+    <small class="ver">v3</small>
   </div>
   <div class="players" id="players"></div>
   <button class="mic" id="mic" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="13" rx="4" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span id="micTxt">Escuchar mi teclado</span><span class="lv2" id="micLv" hidden><i id="micLvl"></i></span><span class="hn" id="micNote" hidden>–</span></button>
