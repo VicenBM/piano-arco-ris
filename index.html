@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-title" content="Piano Arcoíris">
 <meta name="theme-color" content="#231d52">
 <title>Piano Arcoíris</title>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Music&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE occasion: children learning, playful but clear
    IDEA a toy piano with a rainbow sticker on every key and notes raining onto them
@@ -98,6 +98,16 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .recbar b{color:#e5294f;font:600 18px Fredoka,sans-serif;white-space:nowrap}
 #recTxt{flex:1 1 200px;font-weight:700}
 .newsong .sn{color:var(--acc)}
+.hands{position:absolute;inset:0;overflow-y:auto;padding:16px;color:#fff;z-index:4;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-content:center;align-items:center}
+.hands figure{margin:0}
+.hands svg{width:100%;height:auto;display:block}
+.hands figcaption{font:600 16px/1.3 Fredoka,sans-serif;color:#d8d4ff;margin-top:8px;text-align:center}
+.hands .tipsN{display:none;grid-column:1/-1}
+.hands .tipsN ol{color:#fff}
+@media(max-width:760px){.hands{grid-template-columns:minmax(0,1fr);align-content:start}.hands .tipsN{display:block}}
+.post{margin:4px 0 0;padding-left:22px;font-size:15px}
+.post li{margin:6px 0}
+.stf svg{width:min(330px,70vw);height:auto;display:block;margin:6px auto}
 .card .pts{font:700 22px Fredoka,sans-serif;color:#5b3df5;margin:2px 0 6px}
 #cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:10}
 @keyframes fire{from{transform:scale(.78,.9)}to{transform:scale(1.08,1.05)}}
@@ -137,6 +147,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 @media(prefers-reduced-motion:reduce){.dragon .bob,.dragon .fire,.key.guide::after,.bubble.ok,.bubble.no{animation:none}}
 @media(max-width:760px){
 .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+.app.mq{grid-template-rows:minmax(0,1fr)}
 .side{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid var(--line);padding:8px 16px}
 .side h3,.side .lv,.side .tip,.side .how,.side .rec{display:none}
 .song{flex:0 0 auto;width:auto;min-width:150px;margin:0}
@@ -155,11 +166,11 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
   <div class="brand">
     <svg width="40" height="30" viewBox="0 0 40 30" aria-hidden="true"><rect x="1" y="1" width="38" height="28" rx="6" fill="#231d52"/><g><rect x="4" y="4" width="6" height="22" rx="2" fill="#ff4d4d"/><rect x="11" y="4" width="6" height="22" rx="2" fill="#ffcf1f"/><rect x="18" y="4" width="6" height="22" rx="2" fill="#33c75a"/><rect x="25" y="4" width="6" height="22" rx="2" fill="#1fb3ef"/><rect x="32" y="4" width="4" height="22" rx="2" fill="#a94dff"/></g><g fill="#120f2e"><rect x="8.5" y="4" width="4" height="12" rx="1"/><rect x="15.5" y="4" width="4" height="12" rx="1"/><rect x="29.5" y="4" width="4" height="12" rx="1"/></g></svg>
     <h1>Piano Arcoíris</h1>
-    <small class="ver">v5</small>
+    <small class="ver">v7</small>
   </div>
   <div class="players" id="players"></div>
-  <button class="mic" id="mic" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="13" rx="4" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span id="micTxt">Escuchar mi teclado</span><span class="lv2" id="micLv" hidden><i id="micLvl"></i></span><span class="hn" id="micNote" hidden>–</span></button>
-  <div class="seg tabs" id="tabs"><button data-mode="songs">Canciones</button><button data-mode="quiz">Juego de notas</button></div>
+  <button class="mic" id="mic" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="13" rx="4" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span id="micTxt">Micrófono</span><span class="lv2" id="micLv" hidden><i id="micLvl"></i></span><span class="hn" id="micNote" hidden>–</span></button>
+  <div class="seg tabs" id="tabs"><button data-mode="songs">Canciones</button><button data-mode="quiz">Juego</button><button data-mode="hands">Manos</button></div>
 </header>
 <main class="app" id="app">
   <aside class="side" id="side"></aside>
@@ -170,6 +181,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
         <canvas id="cv"></canvas>
         <button class="did" id="did" hidden>Ya la toqué</button>
         <div class="recbar" id="recbar" hidden><b>● Grabando</b><span id="recTxt"></span><button class="ghostw" id="recUndo">Borrar última</button><button class="go" id="recStop">Terminar</button></div>
+        <div class="hands" id="hands" hidden></div>
         <div class="quiz" id="quiz" hidden></div>
         <div class="ov" id="ov" hidden></div>
       </div>
@@ -192,6 +204,8 @@ const WN=wi;
 const low=k=>k.b?PC[(k.m-1)%12]:k.n;
 const LEVELS={1:['Primeros pasos','Mano derecha, cinco dedos: Do 1, Re 2, Mi 3, Fa 4, Sol 5'],2:['Un poco más','Aparecen La, Si y notas más agudas'],3:['Retos','Saltos, ritmos largos y una tecla negra'],4:['Clásicos famosos','Melodías que suenan en dibujos, anuncios y películas'],5:['Mis canciones','Las que grabáis o escribís vosotros. Se guardan solo en esta tablet']};
 const SONGS=[
+ {id:'cinco',name:'Cinco dedos: mano derecha',sub:'Calentamiento',level:1,str:'C D E F G:2 G F E D C:2 C D E F G F E D C:4'},
+ {id:'cincoiz',name:'Cinco dedos: mano izquierda',sub:'Calentamiento',level:1,hand:'L',str:'G F E D C:2 C D E F G:2 G F E D C D E F G:4'},
  {id:'himno',name:'Himno de la alegría',sub:'Beethoven',level:1,str:'E E F G G F E D C C D E E:1.5 D:.5 D:2 E E F G G F E D C C D E D:1.5 C:.5 C:2'},
  {id:'mary',name:'Mary tenía un corderito',sub:'Popular inglesa',level:1,str:'E D C D E E E:2 D D D:2 E G G:2 E D C D E E E E D D E D C:4'},
  {id:'jingle',name:'Jingle Bells',sub:'Navidad',level:1,str:'E E E:2 E E E:2 E G C:1.5 D:.5 E:4 F F F:1.5 F:.5 F E E E:.5 E:.5 E D D E D:2 G:2 E E E:2 E E E:2 E G C:1.5 D:.5 E:4 F F F:1.5 F:.5 F E E E:.5 E:.5 G G F D C:4'},
@@ -213,7 +227,7 @@ const KEY='piano-arcoiris-v1';
 let store={stars:{jaime:{},martin:{}},quiz:{jaime:0,martin:0},player:'jaime',custom:[]};
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.stars){store=Object.assign(store,d);}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
-let S={player:store.player in PLAYERS?store.player:'jaime',mode:'songs',listen:false,click:false,labels:true};
+let S={player:store.player in PLAYERS?store.player:'jaime',mode:'songs',hand:'rh',staff:true,listen:false,click:false,labels:true};
 Object.assign(S,PLAYERS[S.player].def);
 const song=()=>SONGS.find(s=>s.id===S.songId)||SONGS[0];
 const BASE_N=SONGS.length;
@@ -240,7 +254,7 @@ addEventListener('keyup',e=>{const m=KM[e.key.toLowerCase()];if(m)keyEl(m).class
 function flash(m){const el=keyEl(m);if(!el)return;el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('hit'),280);}
 function guide(m){clearGuide();keyEl(m)?.classList.add('guide');}
 function clearGuide(){kb.querySelectorAll('.guide').forEach(e=>e.classList.remove('guide'));}
-function updateKeys(){const sg=song(),f=S.mode==='songs'&&sg.level===1?{60:1,62:2,64:3,65:4,67:5}:{};kb.querySelectorAll('.key.w').forEach(el=>el.querySelector('.fing').textContent=f[el.dataset.m]||'');kb.classList.toggle('nonames',!S.labels);kb.classList.toggle('plain',S.mode==='quiz'&&S.quizLevel==='nocolor');}
+function updateKeys(){const sg=song(),LH={60:5,62:4,64:3,65:2,67:1},RH={60:1,62:2,64:3,65:4,67:5},f=S.mode==='hands'?(S.hand==='lh'?LH:RH):S.mode==='songs'&&sg.level===1?(sg.hand==='L'?LH:RH):{};kb.querySelectorAll('.key.w').forEach(el=>el.querySelector('.fing').textContent=f[el.dataset.m]||'');kb.classList.toggle('nonames',!S.labels);kb.classList.toggle('plain',S.mode==='quiz'&&S.quizLevel==='nocolor');}
 function onKey(m){if(REC.on){tone(m);flash(m);recNote(m);return;}tone(m);flash(m);if(S.mode==='quiz')return qAnswer(m);if(run&&S.step&&waiting&&song().notes[idx].m===m)advance();}
 
 /* song engine */
@@ -257,7 +271,7 @@ function loop(ts){if(!run)return;const dt=Math.min(.1,(ts-last)/1000);last=ts;co
  t=nt;if(idx>=sg.notes.length&&t>=sg.total+.5)return finish();
  draw();raf=requestAnimationFrame(loop);}
 function finish(){run=false;clearGuide();$('#did').hidden=true;const micR=mic.on&&!S.step&&!demoRun,micS=mic.on&&S.step&&!demoRun;if(demoRun){demoRun=false;$('#ov').innerHTML=`<div class="card"><h2>¿La has oído?</h2><p>Ahora te toca a ti con tu teclado. La tablet se queda en silencio y tú sigues las notas.</p><div class="row"><button class="go" data-act="again">Tocar yo</button></div></div>`;$('#ov').hidden=false;t=IDLE;idx=0;updateGo();draw();return;}const sg=song(),N=sg.notes.length,acc=micR?hitSet.size/N:micS?firstTry/N:0,st=micR?(acc>=.8?3:acc>=.5?2:1):micS?(acc>=.85?3:acc>=.6?2:1):S.step?1:S.speed+1,me=store.stars[S.player];if(st>(me[sg.id]||0)){me[sg.id]=st;save();}
- const hint=(micR?`Has acertado ${hitSet.size} de ${N} notas a tiempo. `:micS?`${firstTry} de ${N} notas a la primera. `:'')+(st>=3?'¡Tres estrellas! Ya la dominas.':!mic.on?'Enciende «Escuchar mi teclado» para ganar hasta 3 estrellas.':'¡Otra vez y seguro que sacas más!');
+ const hint=(micR?`Has acertado ${hitSet.size} de ${N} notas a tiempo. `:micS?`${firstTry} de ${N} notas a la primera. `:'')+(st>=3?'¡Tres estrellas! Ya la dominas.':!mic.on?'Enciende el «Micrófono» para ganar hasta 3 estrellas.':'¡Otra vez y seguro que sacas más!');
  $('#ov').innerHTML=`<div class="card"><div class="dragon">${DRAGON}</div><div>${stars(st,40)}</div><h2>¡Muy bien, ${PLAYERS[S.player].name}!</h2><p class="pts">${score} puntos</p><p>Has tocado <b>${esc(sg.name)}</b> ${S.step?'paso a paso':'a ritmo '+SPEEDS[S.speed].n.toLowerCase()}.</p><p>${hint}</p><div class="row"><button class="go" data-act="again">Otra vez</button><button class="ghostw" data-act="next">Siguiente canción</button></div></div>`;
  $('#ov').hidden=false;t=IDLE;idx=0;hitSet=new Set();confetti();fanfare();renderPlayers();renderSide();updateGo();draw();}
 
@@ -266,12 +280,12 @@ const stage=$('#stage'),cv=$('#cv'),cx=cv.getContext('2d');let W=0,H=0;
 function size(){const r=stage.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;cv.width=Math.round(W*d);cv.height=Math.round(H*d);cx.setTransform(d,0,0,d,0,0);draw();}
 function geom(m){const k=KEYS[m-LO],ww=W/WN;if(!k.b)return{x:k.wi*ww,w:ww,k};const bw=ww*.62;return{x:k.wi*ww-bw/2,w:bw,k};}
 function rr(x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath();}
-function pill(text,bg,dark){cx.font='600 20px Fredoka, Nunito, sans-serif';const tw=cx.measureText(text).width+40,x=(W-tw)/2,y=14;rr(x,y,tw,42,21);cx.fillStyle=bg;cx.fill();cx.fillStyle=dark?'#3a2a00':'#fff';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(text,W/2,y+22);cx.textBaseline='alphabetic';}
+function pill(text,bg,dark){cx.font='600 20px Fredoka, Nunito, sans-serif';const tw=cx.measureText(text).width+40,x=(W-tw)/2,y=S.staff?BAND+10:14;rr(x,y,tw,42,21);cx.fillStyle=bg;cx.fill();cx.fillStyle=dark?'#3a2a00':'#fff';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(text,W/2,y+22);cx.textBaseline='alphabetic';}
 function draw(){if(!W)return;cx.clearRect(0,0,W,H);if(S.mode!=='songs'||REC.on)return;const sg=song(),ppb=Math.max(44,Math.min(110,H/4.4)),hy=H-3,ww=W/WN,now=performance.now();
  new Set(sg.notes.map(n=>n.m)).forEach(m=>{const g=geom(m);cx.fillStyle=COL[low(g.k)]+'1e';cx.fillRect(g.x+(g.k.b?0:2),0,g.w-(g.k.b?0:4),hy);});
  cx.fillStyle='rgba(255,255,255,.07)';for(let i=1;i<WN;i++)cx.fillRect(Math.round(i*ww),0,1,hy);
  cx.save();cx.beginPath();cx.rect(0,0,W,hy);cx.clip();
- const fing=sg.level===1?{60:1,62:2,64:3,65:4,67:5}:null;
+ const fing=sg.level===1?(sg.hand==='L'?{60:5,62:4,64:3,65:2,67:1}:{60:1,62:2,64:3,65:4,67:5}):null;
  sg.notes.forEach((n,i)=>{const yb=hy-(n.s-t)*ppb,h=Math.max(16,n.d*ppb-6),y=yb-h;if(y>hy||yb<0)return;const g=geom(n.m),k=g.k,pad=k.b?2:Math.max(3,g.w*.12),x=g.x+pad,w=g.w-pad*2,c=COL[low(k)];
   cx.globalAlpha=i<idx?.28:1;rr(x,y,w,h,Math.min(10,w/3));cx.fillStyle=k.b?'#2a2357':c;cx.fill();if(k.b){cx.lineWidth=2.5;cx.strokeStyle=c;cx.stroke();}
   cx.fillStyle='rgba(255,255,255,.22)';rr(x+3,y+3,Math.max(2,w*.24),Math.max(4,h-6),4);cx.fill();
@@ -281,8 +295,9 @@ function draw(){if(!W)return;cx.clearRect(0,0,W,H);if(S.mode!=='songs'||REC.on)r
   if(waiting&&i===idx){cx.globalAlpha=.55+.45*Math.sin(now/160);cx.lineWidth=4;cx.strokeStyle='#fff';rr(x-3,y-3,w+6,h+6,12);cx.stroke();}
   cx.globalAlpha=1;});
  cx.restore();
+ if(S.staff)drawStaff(sg);
  const gr=cx.createLinearGradient(0,hy-28,0,hy);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(255,255,255,.26)');cx.fillStyle=gr;cx.fillRect(0,hy-28,W,28);cx.fillStyle='#fff';cx.fillRect(0,hy,W,3);
- if(run||score){cx.font='700 22px Fredoka, sans-serif';cx.textAlign='right';cx.textBaseline='middle';cx.fillStyle='#ffc21a';cx.fillText('★ '+score,W-16,35);cx.textBaseline='alphabetic';}
+ if(run||score){cx.font='700 22px Fredoka, sans-serif';cx.textAlign='right';cx.textBaseline='middle';cx.fillStyle='#ffc21a';cx.fillText('★ '+score,W-16,S.staff?BAND+31:35);cx.textBaseline='alphabetic';}
  pops=pops.filter(p=>now-p.t0<900);pops.forEach(p=>{const g=geom(p.m),a=(now-p.t0)/900;cx.globalAlpha=1-a;cx.font='700 20px Fredoka, sans-serif';cx.textAlign='center';cx.fillStyle='#6dffa0';cx.fillText(p.text,Math.min(W-50,Math.max(50,g.x+g.w/2)),hy-40-a*50);cx.globalAlpha=1;});
  if(run&&t<0){const c=Math.ceil(-t);cx.globalAlpha=Math.min(1,((-t)%1||1)*1.5+.15);cx.font=`700 ${Math.round(Math.min(H*.34,140))}px Fredoka, sans-serif`;cx.fillStyle='#fff';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(c,W/2,H*.42);cx.globalAlpha=1;cx.textBaseline='alphabetic';}
  else if(demoRun)pill('Escucha y mira las teclas','rgba(255,255,255,.14)',false);
@@ -291,17 +306,17 @@ function draw(){if(!W)return;cx.clearRect(0,0,W,H);if(S.mode!=='songs'||REC.on)r
 
 /* quiz */
 let Q={on:false,ended:false,round:0,score:0,target:null,first:true,res:[],lock:false};
-const pool=()=>S.quizLevel==='easy'?[60,62,64,65,67]:KEYS.filter(k=>!k.b).map(k=>k.m);
+const pool=()=>S.quizLevel==='easy'?[60,62,64,65,67]:KEYS.filter(k=>!k.b&&(S.quizLevel!=='staff'||k.m<=81)).map(k=>k.m);
 const qStars=s=>s>=10?3:s>=7?2:s>=4?1:0;
 function qStart(){ensureAudio();Q={on:true,ended:false,round:0,score:0,target:null,first:true,res:[],lock:false};qNext();}
 function qNext(){if(Q.round>=10)return qEnd();Q.round++;const p=pool();let m;do{m=p[Math.floor(Math.random()*p.length)]}while(p.length>1&&Q.target!==null&&m%12===Q.target%12);Q.target=m;Q.first=true;Q.lock=false;renderQuiz();}
 function qAnswer(m,pcOnly){if(!Q.on||Q.lock)return;const ok=S.quizLevel==='easy'&&!pcOnly?m===Q.target:m%12===Q.target%12;const b=$('#qb');
- if(ok){if(Q.first)Q.score++;Q.res.push(Q.first);Q.lock=true;b.classList.add('ok');$('#qh').textContent=Q.first?'¡Sí, esa es!':'¡Ahora sí!';setTimeout(qNext,700);}
+ if(ok){if(Q.first)Q.score++;Q.res.push(Q.first);Q.lock=true;b.classList.add('ok');$('#qh').textContent=(Q.first?'¡Sí! ':'¡Ahora sí! ')+(S.quizLevel==='staff'?'Era '+ES[PC[Q.target%12]]:'Esa es');setTimeout(qNext,700);}
  else{Q.first=false;b.classList.remove('no');void b.offsetWidth;b.classList.add('no');$('#qh').innerHTML=`Esa es ${ES[PC[m%12]]}. Busca <b>${ES[PC[Q.target%12]]}</b>`;}}
 function qEnd(){Q.on=false;Q.ended=true;if(Q.score>=5){confetti();fanfare();}if(Q.score>(store.quiz[S.player]||0)){store.quiz[S.player]=Q.score;save();}renderQuiz();renderPlayers();renderSide();renderBar();}
 function renderQuiz(){const q=$('#quiz');q.hidden=S.mode!=='quiz';if(q.hidden)return;
  if(Q.on){const n=PC[Q.target%12],nc=S.quizLevel==='nocolor';const dots=Array.from({length:10},(_,i)=>`<i class="${i<Q.res.length?(Q.res[i]?'g':'o'):i===Q.round-1?'c':''}"></i>`).join('');
-  q.innerHTML=`<div><p class="qr">Ronda ${Q.round} de 10</p><div class="bubble ${!nc&&n==='E'?'dk':''}" id="qb" style="--c:${nc?'#5b3df5':COL[n]}">${ES[n]}</div><p id="qh">Toca la tecla <b>${ES[n]}</b></p><div class="qd">${dots}</div><button class="ghostw" data-q="hear">Oír la nota</button></div>`;}
+  const st=S.quizLevel==='staff';q.innerHTML=`<div><p class="qr">Ronda ${Q.round} de 10</p>${st?`<div class="stf" id="qb">${staffSVG(Q.target)}</div>`:`<div class="bubble ${!nc&&n==='E'?'dk':''}" id="qb" style="--c:${nc?'#5b3df5':COL[n]}">${ES[n]}</div>`}<p id="qh">${st?'¿Qué nota es? Búscala y tócala':`Toca la tecla <b>${ES[n]}</b>`}</p><div class="qd">${dots}</div><button class="ghostw" data-q="hear">Oír la nota</button></div>`;}
  else if(Q.ended){q.innerHTML=`<div><div class="bubble dk" style="--c:#ffc21a">${Q.score}/10</div><div>${stars(qStars(Q.score),40)}</div><h2>${Q.score>=7?'¡Genial, ':'¡Bien hecho, '}${PLAYERS[S.player].name}!</h2><p>${Q.score>=10?'Todas a la primera.':'Las verdes fueron a la primera. ¡A por las 10!'}</p><p style="margin-top:10px"><button class="go" data-q="go">Otra vez</button></p></div>`;}
  else q.innerHTML=`<div><div class="bubble" style="--c:${COL.G}">Sol</div><h2>¿Dónde está la nota?</h2><p>Sale una nota y tú tocas su tecla. Son 10 rondas.</p><p style="margin-top:10px"><button class="go" data-q="go">Empezar</button></p></div>`;}
 
@@ -310,16 +325,18 @@ const star=(on,s)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hid
 const stars=(n,s=18)=>`<span role="img" aria-label="${n} de 3 estrellas">${[0,1,2].map(i=>star(i<n,s)).join('')}</span>`;
 const total=p=>Object.values(store.stars[p]||{}).reduce((a,b)=>a+b,0)+qStars(store.quiz[p]||0);
 function renderPlayers(){$('#players').innerHTML=Object.entries(PLAYERS).map(([id,p])=>`<button class="pl" data-p="${id}" aria-pressed="${S.player===id}" style="--pc:${p.color}"><span class="av">${p.name[0]}</span><b>${p.name}</b><small>★ ${total(id)}</small></button>`).join('');}
-function renderTabs(){$('#tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===S.mode));$('#app').classList.toggle('mq',S.mode==='quiz');}
+function renderTabs(){$('#tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===S.mode));$('#app').classList.toggle('mq',S.mode!=='songs');}
 const legend=`<div class="tip"><b>En tu teclado de verdad</b><p>Pon una pegatina de cada color. El Do es la tecla blanca justo a la izquierda de cada pareja de teclas negras.</p><div class="legend">${'CDEFGAB'.split('').map(n=>`<span><i style="background:${COL[n]}"></i>${ES[n]}</span>`).join('')}</div></div>`;
 function renderSide(){const me=store.stars[S.player]||{};
- if(S.mode==='quiz'){$('#side').innerHTML=`<h3>Cómo se juega</h3><p class="how">Aparece una nota grande. Búscala y tócala en tu teclado (con el micrófono encendido) o en la pantalla. Primero con colores; cuando te salga fácil, prueba “Sin colores”.</p><h3>Récords</h3>${Object.entries(PLAYERS).map(([id,p])=>`<div class="rec"><span>${p.name}</span><span>${store.quiz[id]||0}/10 ${stars(qStars(store.quiz[id]||0),16)}</span></div>`).join('')}${legend}`;return;}
+ if(S.mode==='hands'){$('#side').innerHTML=`<h3>Antes de tocar</h3><ol class="post">${POSTURE.map(t=>`<li>${t}</li>`).join('')}</ol><h3>Los números de los dedos</h3><p class="how">${FINGERS}</p>${legend}`;return;}
+ if(S.mode==='quiz'){$('#side').innerHTML=`<h3>Cómo se juega</h3><p class="how">Aparece una nota grande. Búscala y tócala en tu teclado (con el micrófono encendido) o en la pantalla. Primero con colores; cuando te salga fácil, prueba “Sin colores” y después “Pentagrama”.</p><h3>Leer el pentagrama</h3><p class="how">En las líneas, de abajo arriba: Mi, Sol, Si, Re, Fa. En los espacios: Fa, La, Do, Mi. El Do central lleva una rayita debajo del pentagrama.</p><h3>Récords</h3>${Object.entries(PLAYERS).map(([id,p])=>`<div class="rec"><span>${p.name}</span><span>${store.quiz[id]||0}/10 ${stars(qStars(store.quiz[id]||0),16)}</span></div>`).join('')}${legend}`;return;}
  let h='';[1,2,3,4,5].forEach(l=>{h+=`<h3>${LEVELS[l][0]}</h3><p class="lv">${LEVELS[l][1]}</p>`;if(l===5)h+=`<button class="song newsong" data-new="1"><span class="sn">+ Nueva canción</span><span class="ss">Grábala tocando o escríbela</span></button>`;SONGS.filter(s=>s.level===l).forEach(s=>{h+=`<button class="song ${s.id===S.songId?'on':''}" data-id="${s.id}"><span class="sw">${s.notes.slice(0,8).map(n=>`<i style="background:${COL[low(KEYS[n.m-LO])]}"></i>`).join('')}</span><span class="sn">${esc(s.name)}</span><span class="st">${stars(me[s.id]||0,17)}</span><span class="ss">${s.sub}</span></button>`;});});
  $('#side').innerHTML=h+legend;}
-function renderBar(){if(S.mode==='quiz'){$('#bar').innerHTML=`<div class="now"><b>Juego de notas</b><span>Récord de ${PLAYERS[S.player].name}: ${store.quiz[S.player]||0} de 10</span></div><div class="ctrls"><div class="seg">${[['easy','Do a Sol'],['all','Todas'],['nocolor','Sin colores']].map(([v,n])=>`<button data-ql="${v}" aria-pressed="${S.quizLevel===v}">${n}</button>`).join('')}</div></div>`;return;}
- const sg=song();$('#bar').innerHTML=`<div class="now"><b>${esc(sg.name)}</b><span>${LEVELS[sg.level][0]} · ${sg.notes.length} notas</span></div><div class="ctrls"><div class="seg" aria-label="Velocidad">${SPEEDS.map((s,i)=>`<button data-speed="${i}" aria-pressed="${S.speed===i}">${s.n}</button>`).join('')}</div><button class="tog" data-t="step" aria-pressed="${S.step}">Paso a paso</button><button class="tog" data-t="listen" aria-pressed="${S.listen}">Melodía en la tablet</button><button class="tog" data-t="click" aria-pressed="${S.click}">Clic de ritmo</button><button class="tog" data-t="labels" aria-pressed="${S.labels}">Nombres</button>${sg.custom?'<button class="ghostb" id="edit">Editar</button>':''}<button class="ghostb" id="demo">Escuchar</button><button class="go" id="go"></button><button class="ghost" id="reset" aria-label="Empezar de nuevo">↺</button></div>`;updateGo();}
+function renderBar(){if(S.mode==='hands'){$('#bar').innerHTML=`<div class="now"><b>Cómo poner las manos</b><span>Posición de Do, la primera que se aprende</span></div><div class="ctrls"><div class="seg">${[['rh','Mano derecha'],['lh','Mano izquierda'],['both','Las dos']].map(([v,n])=>`<button data-hand="${v}" aria-pressed="${S.hand===v}">${n}</button>`).join('')}</div><button class="go" id="practice">Practicar cinco dedos</button></div>`;return;}
+ if(S.mode==='quiz'){$('#bar').innerHTML=`<div class="now"><b>Juego de notas</b><span>Récord de ${PLAYERS[S.player].name}: ${store.quiz[S.player]||0} de 10</span></div><div class="ctrls"><div class="seg">${[['easy','Do a Sol'],['all','Todas'],['nocolor','Sin colores'],['staff','Pentagrama']].map(([v,n])=>`<button data-ql="${v}" aria-pressed="${S.quizLevel===v}">${n}</button>`).join('')}</div></div>`;return;}
+ const sg=song();$('#bar').innerHTML=`<div class="now"><b>${esc(sg.name)}</b><span>${LEVELS[sg.level][0]} · ${sg.notes.length} notas</span></div><div class="ctrls"><div class="seg" aria-label="Velocidad">${SPEEDS.map((s,i)=>`<button data-speed="${i}" aria-pressed="${S.speed===i}">${s.n}</button>`).join('')}</div><button class="tog" data-t="step" aria-pressed="${S.step}">Paso a paso</button><button class="tog" data-t="listen" aria-pressed="${S.listen}">Melodía en la tablet</button><button class="tog" data-t="click" aria-pressed="${S.click}">Clic de ritmo</button><button class="tog" data-t="staff" aria-pressed="${S.staff}">Partitura</button><button class="tog" data-t="labels" aria-pressed="${S.labels}">Nombres</button>${sg.custom?'<button class="ghostb" id="edit">Editar</button>':''}<button class="ghostb" id="demo">Escuchar</button><button class="go" id="go"></button><button class="ghost" id="reset" aria-label="Empezar de nuevo">↺</button></div>`;updateGo();}
 function updateGo(){const g=$('#go');if(g)g.textContent=run?'❚❚ Pausa':(idx>0||t>IDLE)?'▶ Seguir':'▶ Tocar';}
-function renderAll(){renderPlayers();renderTabs();renderSide();renderBar();updateKeys();renderQuiz();draw();}
+function renderAll(){renderPlayers();renderTabs();renderSide();renderBar();updateKeys();renderQuiz();renderHands();draw();}
 function setPlayer(p){S.player=p;Object.assign(S,PLAYERS[p].def);store.player=p;save();Q={on:false,ended:false,round:0,score:0,target:null,first:true,res:[],lock:false};stop();renderAll();}
 function setMode(m){S.mode=m;stop();Q.on=false;Q.ended=false;renderAll();}
 function selectSong(id){S.songId=id;stop();renderSide();renderBar();updateKeys();draw();}
@@ -334,6 +351,8 @@ $('#bar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
  else if(b.id==='reset')stop();
  else if(b.id==='demo'){stop();start(true);}
  else if(b.id==='edit')openEditor(S.songId);
+ else if(b.dataset.hand){S.hand=b.dataset.hand;renderBar();updateKeys();renderHands();}
+ else if(b.id==='practice'){const id=S.hand==='lh'?'cincoiz':'cinco';S.mode='songs';S.songId=id;stop();renderAll();}
  else if(b.dataset.ql){S.quizLevel=b.dataset.ql;Q={on:false,ended:false,round:0,score:0,target:null,first:true,res:[],lock:false};renderBar();updateKeys();renderQuiz();}});
 $('#did').addEventListener('click',advance);
 stage.addEventListener('pointerdown',e=>{if(waiting&&!e.target.closest('button'))advance();});
@@ -348,7 +367,7 @@ function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)re
 /* microphone */
 const mic={on:false,an:null,src:null,stream:null,buf:null,timer:0,hist:[],arm:true,lastPc:-1,cand:-1,candN:0,floor:.004,shown:-2};
 function toast(msg){const el=$('#toast');el.textContent=msg;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,4500);}
-function renderMic(){$('#mic').setAttribute('aria-pressed',mic.on);$('#micTxt').textContent=mic.on?'Te escucho':'Escuchar mi teclado';$('#micLv').hidden=!mic.on;$('#micNote').hidden=!mic.on;}
+function renderMic(){$('#mic').setAttribute('aria-pressed',mic.on);$('#micTxt').textContent=mic.on?'Te escucho':'Micrófono';$('#micLv').hidden=!mic.on;$('#micNote').hidden=!mic.on;}
 async function micToggle(){if(mic.on)return stopMic();ensureAudio();if(!AC||!navigator.mediaDevices?.getUserMedia)return toast('Este navegador no deja usar el micrófono. Ábrela en Safari o Chrome.');
  try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});if(AC.state==='suspended')await AC.resume();mic.stream=st;mic.src=AC.createMediaStreamSource(st);mic.an=AC.createAnalyser();mic.an.fftSize=2048;mic.src.connect(mic.an);mic.buf=new Float32Array(mic.an.fftSize);mic.on=true;S.listen=false;mic.timer=setInterval(micTick,30);renderMic();renderBar();toast('¡Listo! Toca una tecla de tu teclado y mira cómo aparece la nota.');}
  catch(e){toast('No puedo usar el micrófono. Dale permiso en los ajustes del navegador y vuelve a intentarlo.');}}
@@ -398,9 +417,65 @@ function stopRec(){REC.on=false;$('#recbar').hidden=true;draw();const ev=REC.ev,
  const out=ev.map((e,i)=>({m:e.m,d:i<io.length?Math.min(4,Math.max(.5,Math.round(io[i]/base*2)/2)):2}));const d=REC.draft||{name:'',notes:''};openEditor($('#ov').dataset.edit||null,{name:d.name,notes:(d.notes.trim()+' '+toEs(out)).trim()});}
 $('#recUndo').addEventListener('click',()=>{REC.ev.pop();recShow();});
 $('#recStop').addEventListener('click',stopRec);
+/* hands */
+const POSTURE=['Siéntate en la mitad delantera de la silla, con la espalda recta y los pies apoyados (si no llegan al suelo, pon un taburete o unos libros).','Ajusta la altura: los codos a la altura de las teclas o un poco por encima.','Colócate delante del Do central: tiene que quedar frente a tu ombligo.','Dedos curvados, como si sujetaras una pelota pequeña.','Toca con la punta de los dedos; el pulgar, con su lado.','Muñecas rectas, ni caídas ni levantadas, y hombros sueltos.'];
+const FINGERS='1 pulgar, 2 índice, 3 corazón, 4 anular y 5 meñique. Son los mismos números en las dos manos.';
+function handsSVG(which){const ww=50,KT=36,KH=150,tipY=KT+KH-30,nm=['C','D','E','F','G','A','B'];let o='';
+ for(let i=0;i<14;i++)o+=`<rect x="${i*ww+1}" y="${KT}" width="${ww-2}" height="${KH}" rx="5" fill="#fff" stroke="#c9c4e4"/>`;
+ for(let i=0;i<13;i++)if([0,1,3,4,5].includes(i%7))o+=`<rect x="${(i+1)*ww-15}" y="${KT}" width="30" height="92" rx="4" fill="#1d1a3a"/>`;
+ o+=`<path d="M375 ${KT-4}l-7-9h14z" fill="#ffc21a"/><text x="375" y="${KT-16}" text-anchor="middle" fill="#ffc21a" font-size="15" font-weight="800">Do central</text>`;
+ const hand=side=>{const idx=side==='R'?[7,8,9,10,11]:[4,3,2,1,0];let s='';const tips=idx.map(i=>(i+.5)*ww);
+  const L={2:58,3:66,4:60,5:46},bx=[],by=[];
+  for(let f=2;f<=5;f++){const x=tips[f-1];bx[f]=x+((side==='R'?tips[2]:tips[2])-x)*.12;by[f]=tipY+L[f];}
+  const xs=[2,3,4,5].map(f=>bx[f]),cx=(Math.min(...xs)+Math.max(...xs))/2,rx=(Math.max(...xs)-Math.min(...xs))/2+30,cy=tipY+96;
+  const tx=tips[0],tbx=tx+(side==='R'?14:-14),tby=tipY+74;
+  s+=`<rect x="${cx-rx*.62}" y="${cy}" width="${rx*1.24}" height="${300-cy}" fill="#f6c7a1" stroke="#d99a73" stroke-width="2"/>`;
+  s+=`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="42" fill="#f6c7a1" stroke="#d99a73" stroke-width="2"/>`;
+  const seg=(x1,y1,x2,y2,w)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#d99a73" stroke-width="${w+4}" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#f6c7a1" stroke-width="${w}" stroke-linecap="round"/>`;
+  s+=seg(tx,tipY,tbx,tby,32);for(let f=2;f<=5;f++)s+=seg(tips[f-1],tipY,bx[f],by[f],29);
+  s+=`<ellipse cx="${cx}" cy="${cy+4}" rx="${rx-6}" ry="34" fill="#f6c7a1"/>`;
+  for(let f=1;f<=5;f++){const i=idx[f-1],n=nm[i%7];s+=`<circle cx="${tips[f-1]}" cy="${tipY}" r="14" fill="${COL[n]}" stroke="#fff" stroke-width="2.5"/><text x="${tips[f-1]}" y="${tipY+5.5}" text-anchor="middle" font-size="16" font-weight="800" fill="${n==='E'?'#3a2a00':'#fff'}">${f}</text>`;}
+  s+=`<text x="${cx}" y="292" text-anchor="middle" font-size="16" font-weight="800" fill="#7a4a2c">${side==='R'?'Mano derecha':'Mano izquierda'}</text>`;return s;};
+ if(which!=='rh')o+=hand('L');if(which!=='lh')o+=hand('R');
+ return `<svg viewBox="0 0 700 300" role="img" aria-label="Posición de las manos sobre el teclado con los números de los dedos" font-family="Nunito, sans-serif">${o}</svg>`;}
+const SIDE_SVG=`<svg viewBox="0 0 280 172" role="img" aria-label="Mano de lado: dedos curvados y muñeca recta" font-family="Nunito, sans-serif"><rect x="0" y="130" width="280" height="18" rx="3" fill="#fff"/><path d="M40 130v18M80 130v18M120 130v18M160 130v18M200 130v18M240 130v18" stroke="#c9c4e4"/><rect x="-10" y="80" width="132" height="26" rx="12" fill="#f6c7a1" stroke="#d99a73" stroke-width="2"/><path d="M112 80C140 72 160 60 180 66C194 71 200 82 203 94L209 126C210 133 200 135 198 128L190 100C186 92 178 90 170 94C152 102 134 106 112 106Z" fill="#f6c7a1" stroke="#d99a73" stroke-width="2"/><circle cx="160" cy="112" r="15" fill="none" stroke="#ffc21a" stroke-width="2.5" stroke-dasharray="4 4"/><path d="M10 70H170" stroke="#9ee6b4" stroke-width="2" stroke-dasharray="6 5"/><text x="14" y="62" fill="#9ee6b4" font-size="15" font-weight="800">muñeca recta</text><text x="214" y="116" fill="#ffc21a" font-size="14" font-weight="800">punta</text><text x="104" y="166" fill="#d8d4ff" font-size="14" font-weight="800">una pelota debajo</text><path d="M150 156l6-24" stroke="#ffc21a" stroke-width="2"/></svg>`;
+function renderHands(){const h=$('#hands');h.hidden=S.mode!=='hands';if(h.hidden)return;
+ h.innerHTML=`<figure>${handsSVG(S.hand)}<figcaption>Posición de Do: ${S.hand==='lh'?'el meñique (5) en el Do de debajo del Do central':S.hand==='rh'?'el pulgar (1) en el Do central':'pulgar derecho en el Do central y meñique izquierdo en el Do de debajo'}</figcaption></figure><figure>${SIDE_SVG}<figcaption>De lado: dedos curvados y muñeca recta</figcaption></figure><div class="tipsN"><ol class="post">${POSTURE.map(t=>`<li>${t}</li>`).join('')}</ol><p>${FINGERS}</p></div>`;}
+/* staff */
+const LET={C:0,D:1,E:2,F:3,G:4,A:5,B:6},BAND=112;
+function stInfo(m){const n=PC[m%12];let L=n[0],acc='';if(n==='D#'){L='E';acc='♭';}else if(n==='A#'){L='B';acc='♭';}else if(n.length>1)acc='♯';return{d:(Math.floor(m/12)-1)*7+LET[L],acc};}
+const CLEF='\u{1D11E}';
+function drawStaff(sg,ppbUnused){const g=11,bot=80,yOf=d=>bot-(d-30)*g/2,x0=8,x1=W-8,cur=Math.min(120,W*.22);
+ cx.fillStyle='#fffdf7';rr(x0,6,x1-x0,BAND-6,12);cx.fill();
+ cx.strokeStyle='#3a3560';cx.lineWidth=1.2;for(let i=0;i<5;i++){const y=bot-i*g;cx.beginPath();cx.moveTo(x0+10,y);cx.lineTo(x1-10,y);cx.stroke();}
+ cx.fillStyle='#1d1a3a';cx.font=`${g*5.1}px "Noto Music", serif`;cx.textAlign='left';cx.textBaseline='alphabetic';cx.fillText(CLEF,x0+14,bot-g*.5);
+ cx.fillStyle='rgba(255,61,127,.14)';cx.fillRect(cur-16,10,32,BAND-14);cx.fillStyle='#ff3d7f';cx.fillRect(cur-1,10,2,BAND-14);
+ cx.save();cx.beginPath();cx.rect(x0+58,6,x1-x0-62,BAND-6);cx.clip();
+ const pxB=Math.max(40,Math.min(64,W/16));
+ sg.notes.forEach((n,i)=>{const x=cur+(n.s-t)*pxB;if(x<x0+40||x>x1+20)return;const {d,acc}=stInfo(n.m),y=yOf(d),c=COL[low(KEYS[n.m-LO])],rx=g*.62,ry=g*.46,hollow=n.d>=2;
+  cx.globalAlpha=i<idx?.35:1;cx.strokeStyle='#3a3560';cx.lineWidth=1.3;
+  for(let L=28;L>=d;L-=2){const ly=yOf(L);cx.beginPath();cx.moveTo(x-rx-5,ly);cx.lineTo(x+rx+5,ly);cx.stroke();}
+  for(let L=40;L<=d;L+=2){const ly=yOf(L);cx.beginPath();cx.moveTo(x-rx-5,ly);cx.lineTo(x+rx+5,ly);cx.stroke();}
+  if(n.d<4){const up=d<34,sx=up?x+rx-1:x-rx+1,ey=up?y-g*3.3:y+g*3.3;cx.lineWidth=1.6;cx.beginPath();cx.moveTo(sx,y);cx.lineTo(sx,ey);cx.stroke();
+   const fl=n.d<=.25?2:n.d<1?1:0;for(let k=0;k<fl;k++){const fy=ey+(up?k*6:-k*6);cx.beginPath();cx.moveTo(sx,fy);cx.quadraticCurveTo(sx+9,fy+(up?6:-6),sx+7,fy+(up?14:-14));cx.stroke();}}
+  cx.save();cx.translate(x,y);cx.rotate(-.35);cx.beginPath();cx.ellipse(0,0,rx,ry,0,0,7);cx.fillStyle=hollow?'#fffdf7':c;cx.fill();cx.lineWidth=hollow?3:1.3;cx.strokeStyle=hollow?c:'#3a3560';cx.stroke();cx.restore();
+  if([.75,1.5,3].includes(n.d)){cx.beginPath();cx.arc(x+rx+5,(d%2===0)?y-g/2:y,2,0,7);cx.fillStyle='#3a3560';cx.fill();}
+  if(acc){cx.fillStyle='#3a3560';cx.font='600 17px Nunito, sans-serif';cx.textAlign='center';cx.fillText(acc,x-rx-9,y+6);}
+  if(waiting&&i===idx){cx.globalAlpha=.55+.45*Math.sin(performance.now()/160);cx.strokeStyle='#ff3d7f';cx.lineWidth=3;cx.beginPath();cx.arc(x,y,g*1.3,0,7);cx.stroke();}
+  cx.globalAlpha=1;});
+ cx.restore();}
+function staffSVG(m){const g=12,bot=92,yOf=d=>bot-(d-30)*g/2,{d,acc}=stInfo(m),x=136,y=yOf(d);let o=`<rect x="1" y="1" width="218" height="138" rx="14" fill="#fffdf7"/>`;
+ for(let i=0;i<5;i++)o+=`<line x1="12" x2="208" y1="${bot-i*g}" y2="${bot-i*g}" stroke="#3a3560" stroke-width="1.4"/>`;
+ o+=`<text x="18" y="${bot-g*.5}" font-size="${g*5.1}" font-family="'Noto Music', serif" fill="#1d1a3a">${CLEF}</text>`;
+ for(let L=28;L>=d;L-=2)o+=`<line x1="${x-14}" x2="${x+14}" y1="${yOf(L)}" y2="${yOf(L)}" stroke="#3a3560" stroke-width="1.6"/>`;
+ for(let L=40;L<=d;L+=2)o+=`<line x1="${x-14}" x2="${x+14}" y1="${yOf(L)}" y2="${yOf(L)}" stroke="#3a3560" stroke-width="1.6"/>`;
+ const up=d<34;o+=`<line x1="${up?x+7:x-7}" x2="${up?x+7:x-7}" y1="${y}" y2="${up?y-40:y+40}" stroke="#1d1a3a" stroke-width="2"/><ellipse cx="${x}" cy="${y}" rx="8" ry="6" transform="rotate(-20 ${x} ${y})" fill="#1d1a3a"/>`;
+ if(acc)o+=`<text x="${x-20}" y="${y+6}" font-size="20" font-weight="700" fill="#1d1a3a" text-anchor="middle">${acc}</text>`;
+ return `<svg viewBox="0 0 220 140" role="img" aria-label="Nota en el pentagrama">${o}</svg>`;}
 const ro=new ResizeObserver(size);ro.observe(stage);
 renderAll();size();
 document.fonts&&document.fonts.ready.then(draw);
+try{document.fonts.load('40px "Noto Music"',CLEF).then(()=>{draw();if(S.mode==='quiz')renderQuiz();}).catch(()=>{});}catch(e){}
 }
 </script>
 </body>
